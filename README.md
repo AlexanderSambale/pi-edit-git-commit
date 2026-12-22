@@ -18,15 +18,17 @@ Toggles boolean value for commiting after edit/write changes. Default is false a
 
 ## Settings
 
-In `settings.json` you can set
+In `settings.json` you can set for example
 
 ```json
 {
   ...
   "edit-git-commit": {
-    "willCommit": <true|false>
+    "willCommit": <true|false>,
+    "toolNames": ["ctx_patch", "ctx_edit"]
   }
 }
 ```
 
 to have willCommit set to this value on every new session.
+`toolNames` lists additional tools that trigger the commit after execution. `edit` and `write` are always included.
