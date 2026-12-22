@@ -3,6 +3,7 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 interface ExtensionSettings {
   "edit-git-commit"?: {
     willCommit?: boolean
+    toolNames?: string[]
   }
 }
 
@@ -14,12 +15,18 @@ function notifyCommit (willCommit: boolean, ctx: ExtensionContext) {
   ctx.ui.notify(`No changes will be automatically commited.`, "info");
 }
 
+const DEFAULT_TOOL_NAMES = ["edit", "write"];
+
 export default function (pi: ExtensionAPI) {
   let willCommit = false;
+  let toolNames: string[] = DEFAULT_TOOL_NAMES;
 
   pi.on("session_start", async (_, ctx) => {
-    const settings = pi.getSettings() as ExtensionSettings
-    willCommit = settings["edit-git-commit"]?.willCommit ?? false;
+    const settings = pi.getSettings() as ExtensionSettings;
+    const section = settings["edit-git-commit"];
+    willCommit = section?.willCommit ?? false;
+    // Set dedupes defaults and configured tool names, e.g. a config listing "edit" twice.
+    toolNames = [...new Set(DEFAULT_TOOL_NAMES.concat(section?.toolNames ?? []))];
     notifyCommit(willCommit, ctx);
   });
 
@@ -32,7 +39,7 @@ export default function (pi: ExtensionAPI) {
 	});
 
   pi.on("tool_execution_end", async (event, ctx) => {
-    if (willCommit && (event.toolName === "edit" || event.toolName === "write")) {
+    if (willCommit && toolNames.includes(event.toolName)) {
       const steps = [
         "git add .",
         `git ls-files --deleted -z | xargs -0 -r git rm --`,
