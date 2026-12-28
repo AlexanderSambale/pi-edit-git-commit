@@ -25,7 +25,8 @@ In `settings.json` you can set for example
   ...
   "edit-git-commit": {
     "willCommit": <true|false>,
-    "toolNames": ["ctx_patch", "ctx_edit"]
+    "toolNames": ["ctx_patch", "ctx_edit"],
+    "author": "pi-write <pi@samxela.eu>"
   }
 }
 ```
